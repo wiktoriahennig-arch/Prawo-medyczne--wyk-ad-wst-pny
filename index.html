@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Wiedzy: Podstawy Prawa Medycznego</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-teal-600 to-cyan-700 text-white shadow-md py-6 px-4 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Prawo Medyczne – Wykład Wstępny ⚖️</h1>
+                <p class="text-teal-100 text-sm mt-1">Szybki quiz – krótkie pytania testowe (50 pytań)</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md rounded-lg p-3 text-center border border-white/20 min-w-[180px]">
+                <div class="text-xs uppercase tracking-wider text-teal-200 font-semibold">Twój wynik</div>
+                <div class="text-2xl font-black mt-1" id="score-display">0 / 50</div>
+                <div class="text-[10px] text-teal-100 mt-1" id="percent-display">Postęp: 0%</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8">
+        
+        <!-- Controls -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-8 flex flex-wrap gap-4 items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex h-3.5 w-3.5 rounded-full bg-teal-500 animate-pulse"></span>
+                <span class="text-sm font-medium text-slate-600" id="stats-counter">Rozwiązano: 0 z 50 pytań</span>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="resetTest()" class="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-red-600 hover:bg-red-50 border border-slate-200 rounded-lg transition-colors">
+                    Resetuj test
+                </button>
+                <button onclick="showAllCorrectAnswers()" class="px-4 py-2 text-sm font-semibold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">
+                    Pokaż odpowiedzi
+                </button>
+            </div>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-container" class="space-y-6">
+            <!-- Questions injected via JS -->
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 mt-12 border-t border-slate-800 text-xs">
+        <p>Aplikacja treningowa – krótkie formy testowe.</p>
+    </footer>
+
+    <script>
+        const quizData = [
+            {
+                id: 1,
+                question: "Współistnienie prawa ludzkiego i prawa naturalnego to domena koncepcji:",
+                correct: "prawnonaturalnej",
+                options: ["pozytywizmu prawniczego", "prawnonaturalnej", "realizmu prawniczego"],
+                explanations: {
+                    "pozytywizmu prawniczego": "Błąd! Pozytywizm odrzuca dualizm i uznaje tylko tekst pisany stanowiony przez człowieka.",
+                    "prawnonaturalnej": "Prawidłowo! Dualizm (prawo ludzkie + naturalne) to fundament koncepcji prawnonaturalnej.",
+                    "realizmu prawniczego": "Błąd! Realizm bada prawo w działaniu i fakty społeczne, a nie prawo natury."
+                }
+            },
+            {
+                id: 2,
+                question: "Zgodnie z pozytywizmem prawniczym, prawo stanowione przez człowieka obowiązuje:",
+                correct: "niezależnie od prawa naturalnego i moralności",
+                options: ["tylko gdy jest zgodne z moralnością", "niezależnie od prawa naturalnego i moralności", "wyłącznie w czasie stanu wyjątkowego"],
+                explanations: {
+                    "tylko gdy jest zgodne z moralnością": "Błąd! To postulat szkoły prawa natury. Pozytywizm rozdziela prawo od moralności.",
+                    "niezależnie od prawa naturalnego i moralności": "Prawidłowo! Pozytywizm uznaje tekst ustawy niezależnie od ocen moralnych.",
+                    "wyłącznie w czasie stanu wyjątkowego": "Błąd! Obowiązuje normalnie w całym systemie prawnym."
+                }
+            },
+            {
+                id: 3,
+                question: "Posłuch wobec prawa gwarantowany jest w ostateczności przez państwo za pomocą:",
+                correct: "środków przymusu",
+                options: ["aprobaty religijnej", "dobrowolnej umowy", "środków przymusu"],
+                explanations: {
+                    "aprobaty religijnej": "Błąd! Religia to odrębny system normatywny.",
+                    "dobrowolnej umowy": "Błąd! Prawo ma charakter zewnętrzny (heteronomiczny), nie zależy od dobrowolnej zgody.",
+                    "środków przymusu": "Prawidłowo! Państwowy przymus to kluczowa cecha definicji prawa w ujęciu prawniczym."
+                }
+            },
+            {
+                id: 4,
+                question: "Która z wymienionych NIE jest podstawową cechą prawa?",
+                correct: "Autonomiczność",
+                options: ["Normatywność", "Heteronomiczność", "Autonomiczność"],
+                explanations: {
+                    "Normatywność": "Błąd! Normatywność (zawieranie reguł postępowania) JEST cechą prawa.",
+                    "Heteronomiczność": "Błąd! Heteronomiczność (pochodzenie z zewnątrz) JEST cechą prawa.",
+                    "Autonomiczność": "Prawidłowo! Prawo jest heteronomiczne (pochodzi z zewnątrz), a nie autonomiczne (jak moralność)."
+                }
+            },
+            {
+                id: 5,
+                question: "Gotowość obywateli do przestrzegania norm odzwierciedla cechę prawa o charakterze:",
+                correct: "społecznym",
+                options: ["społecznym", "perswazyjnym", "abstrakcyjnym"],
+                explanations: {
+                    "społecznym": "Prawidłowo! Społeczny charakter prawa oznacza m.in., że jego działanie zależy od przyzwolenia społecznego.",
+                    "perswazyjnym": "Błąd! Perswazyjność polega na wychowaniu i budowaniu posłuchu przy założeniu łamania norm.",
+                    "abstrakcyjnym": "Błąd! Abstrakcyjność dotyczy powtarzalności wzoru zachowania."
+                }
+            },
+            {
+                id: 6,
+                question: "Normatywność prawa oznacza, że wydawane jest ono w formie:",
+                correct: "aktów normatywnych zawierających normy postępowania",
+                options: ["aktów normatywnych zawierających normy postępowania", "indywidualnych decyzji sumienia", "zaleceń i opinii bez mocy wiążącej"],
+                explanations: {
+                    "aktów normatywnych zawierających normy postępowania": "Prawidłowo! To jest istota normatywności — prawo zawiera zasady, reguły i dyrektywy.",
+                    "indywidualnych decyzji sumienia": "Błąd! To domena moralności.",
+                    "zaleceń i opinii bez mocy wiążącej": "Błąd! Prawo z natury ma charakter wiążący."
+                }
+            },
+            {
+                id: 7,
+                question: "Skierowane do danej osoby żądanie lub upoważnienie do określonego zachowania to:",
+                correct: "wypowiedź normatywna",
+                options: ["przepis prawny", "wypowiedź normatywna", "akt prawa miejscowego"],
+                explanations: {
+                    "przepis prawny": "Błąd! Przepis to jednostka gramatyczna tekstu (art., par.).",
+                    "wypowiedź normatywna": "Prawidłowo! Tak brzmi definicja wypowiedzi normatywnej z wykładu.",
+                    "akt prawa miejscowego": "Błąd! To kategoria aktu, a nie typ wypowiedzi językowej."
+                }
+            },
+            {
+                id: 8,
+                question: "Do elementów struktury normy postępowania NIE należy:",
+                correct: "Sankcja karna",
+                options: ["Adresat normy", "Wzór postępowania", "Sankcja karna"],
+                explanations: {
+                    "Adresat normy": "Błąd! Adresat to podstawowy element struktury normy.",
+                    "Wzór postępowania": "Błąd! Wzór zachowania (nakaz/zakaz) musi być częścią normy.",
+                    "Sankcja karna": "Prawidłowo! Wykład definiuje strukturę poprzez: adresata, wzór i okoliczności warunkujące."
+                }
+            },
+            {
+                id: 9,
+                question: "Generalność normy prawnej oznacza, że jest ona kierowana do:",
+                correct: "pewnej kategorii adresatów",
+                options: ["indywidualnie oznaczonej osoby", "pewnej kategorii adresatów", "wyłącznie organów administracji państwowej"],
+                explanations: {
+                    "indywidualnie oznaczonej osoby": "Błąd! To cecha normy indywidualnej, nie generalnej.",
+                    "pewnej kategorii adresatów": "Prawidłowo! Generalność oznacza wskazanie adresata cechami rodzajowymi (np. 'pielęgniarka').",
+                    "wyłącznie organów administracji państwowej": "Błąd! Adresatami mogą być też obywatele, pacjenci itp."
+                }
+            },
+            {
+                id: 10,
+                question: "Abstrakcyjność normy prawnej polega na tym, że wzór zachowania może się zdarzyć w:",
+                correct: "nieograniczonej ilości przypadków",
+                options: ["jednym konkretnym i jednorazowym zdarzeniu", "nieograniczonej ilości przypadków", "wyłącznie w sprawach cywilnych"],
+                explanations: {
+                    "jednym konkretnym i jednorazowym zdarzeniu": "Błąd! To cecha konkretności, przeciwieństwo abstrakcyjności.",
+                    "nieograniczonej ilości przypadków": "Prawidłowo! Abstrakcyjność to rodzajowość i powtarzalność zachowania.",
+                    "wyłącznie w sprawach cywilnych": "Błąd! Dotyczy każdej dziedziny prawa."
+                }
+            },
+            {
+                id: 11,
+                question: "Wypowiedź sformułowana w języku prawnym, stanowiąca całość gramatyczną (np. artykuł, paragraf) to:",
+                correct: "przepis prawny",
+                options: ["norma prawna", "przepis prawny", "wypowiedź pozaprawna"],
+                explanations: {
+                    "norma prawna": "Błąd! Norma to reguła rekonstruowana z przepisów.",
+                    "przepis prawny": "Prawidłowo! Przepis to techniczny, wyodrębniony zapis w tekście aktu.",
+                    "wypowiedź pozaprawna": "Błąd! To wypowiedź w języku prawnym."
+                }
+            },
+            {
+                id: 12,
+                question: "Funkcja prawa mająca na celu utrwalenie istniejącego ładu społecznego to funkcja:",
+                correct: "stabilizacyjna",
+                options: ["dynamizująca", "organizacyjna", "stabilizacyjna"],
+                explanations: {
+                    "dynamizująca": "Błąd! Dynamizująca wprowadza zmiany i stymuluje rozwój.",
+                    "organizacyjna": "Błąd! Organizacyjna tworzy ramy dla instytucji.",
+                    "stabilizacyjna": "Prawidłowo! Stabilizacja polega na utrzymywaniu i ochronie obecnego ładu."
+                }
+            },
+            {
+                id: 13,
+                question: "Konstytucyjny katalog źródeł prawa powszechnie obowiązującego w Polsce ma charakter:",
+                correct: "zamknięty (art. 87)",
+                options: ["otwarty (każdy urząd wydaje prawo)", "zamknięty (art. 87)", "zależny wyłącznie od decyzji unijnych"],
+                explanations: {
+                    "otwarty (każdy urząd wydaje prawo)": "Błąd! Tylko organy wskazane w Konstytucji i w określonych formach mogą tworzyć prawo powszechne.",
+                    "zamknięty (art. 87)": "Prawidłowo! Art. 87 sztywno i enumeratywnie wymienia akty prawa powszechnie obowiązującego.",
+                    "zależny wyłącznie od decyzji unijnych": "Błąd! System opiera się na polskiej Konstytucji."
+                }
+            },
+            {
+                id: 14,
+                question: "Który z wymienionych aktów NIE jest źródłem prawa powszechnie obowiązującego z art. 87?",
+                correct: "Opinia i zalecenie",
+                options: ["Rozporządzenie", "Akt prawa miejscowego", "Opinia i zalecenie"],
+                explanations: {
+                    "Rozporządzenie": "Błąd! Rozporządzenie jest wymienione w art. 87 ust. 1.",
+                    "Akt prawa miejscowego": "Błąd! Jest wymieniony w art. 87 ust. 2.",
+                    "Opinia i zalecenie": "Prawidłowo! Opinie i zalecenia nie mają mocy wiążącej i nie są źródłem prawa powszechnego."
+                }
+            },
+            {
+                id: 15,
+                question: "Zgodnie z art. 8 Konstytucji, jej przepisy stosuje się:",
+                correct: "bezpośrednio, chyba że Konstytucja stanowi inaczej",
+                options: ["pośrednio, wyłącznie przez ustawy", "bezpośrednio, chyba że Konstytucja stanowi inaczej", "tylko po zatwierdzeniu przez Senat"],
+                explanations: {
+                    "pośrednio, wyłącznie przez ustawy": "Błąd! Zasada bezpośredniości to fundament ustrojowy.",
+                    "bezpośrednio, chyba że Konstytucja stanowi inaczej": "Prawidłowo! Tak wprost stanowi art. 8 ust. 2 Konstytucji RP.",
+                    "tylko po zatwierdzeniu przez Senat": "Błąd! Konstytucja już obowiązuje i stoi na czele hierarchii."
+                }
+            },
+            {
+                id: 16,
+                question: "Normy zawarte w aktach niższego rzędu (np. rozporządzeniach) muszą być:",
+                correct: "zgodne z Konstytucją pod rygorem eliminacji",
+                options: ["nadrzędne wobec Konstytucji", "zgodne z Konstytucją pod rygorem eliminacji", "zawsze tożsame z opiniami medycznymi"],
+                explanations: {
+                    "nadrzędne wobec Konstytucji": "Błąd! Konstytucja jest najwyższym prawem RP.",
+                    "zgodne z Konstytucją pod rygorem eliminacji": "Prawidłowo! Niezgodność grozi eliminacją aktu z porządku prawnego.",
+                    "zawsze tożsame z opiniami medycznymi": "Błąd! Prawo i opinie medyczne to odrębne kategorie dokumentów."
+                }
+            },
+            {
+                id: 17,
+                question: "Inicjatywy ustawodawczej NIE posiada:",
+                correct: "Główny Inspektor Sanitarny",
+                options: ["Prezydent RP", "Grupa co najmniej 15 posłów", "Główny Inspektor Sanitarny"],
+                explanations: {
+                    "Prezydent RP": "Błąd! Prezydent posiada prawo inicjatywy ustawodawczej.",
+                    "Grupa co najmniej 15 posłów": "Błąd! 15 posłów to minimalna grupa poselska z prawem inicjatywy.",
+                    "Główny Inspektor Sanitarny": "Prawidłowo! GIS nie jest podmiotem wymienionym w Konstytucji jako posiadający inicjatywę ustawodawczą."
+                }
+            },
+            {
+                id: 18,
+                question: "Inicjatywę ustawodawczą ma grupa obywateli licząca co najmniej:",
+                correct: "100 000 osób",
+                options: ["10 000 osób", "50 000 osób", "100 000 osób"],
+                explanations: {
+                    "10 000 osób": "Błąd! Zbyt mała liczba.",
+                    "50 000 osób": "Błąd! Wymagana jest większa grupa.",
+                    "100 000 osób": "Prawidłowo! Konstytucja wymaga podpisu minimum 100 000 obywateli RP."
+                }
+            },
+            {
+                id: 19,
+                question: "Zasadniczą cechą kodeksu jest to, że stanowi on:",
+                correct: "kompleksową regulację ustawową określonej dziedziny",
+                options: ["akt rangi podustawowej o charakterze technicznym", "kompleksową regulację ustawową określonej dziedziny", "nieformalny zbiór dobrych praktyk lekarskich"],
+                explanations: {
+                    "akt rangi podustawowej o charakterze technicznym": "Błąd! Kodeks to ustawa (akt parlamentu).",
+                    "kompleksową regulację ustawową określonej dziedziny": "Prawidłowo! Kodeks to całościowa regulacja danej gałęzi (np. Kodeks cywilny).",
+                    "nieformalny zbiór dobrych praktyk lekarskich": "Błąd! Mylisz kodeks prawny z kodeksem etycznym lub deontologicznym."
+                }
+            },
+            {
+                id: 20,
+                question: "Prezydent wydaje rozporządzenie z mocą ustawy wyłącznie:",
+                correct: "w czasie stanu wojennego, gdy Sejm nie może się zebrać",
+                options: ["na wniosek Ministra Zdrowia podczas epidemii", "w czasie stanu wojennego, gdy Sejm nie może się zebrać", "w dowolnym momencie na prośbę Senatu"],
+                explanations: {
+                    "na wniosek Ministra Zdrowia podczas epidemii": "Błąd! W czasie epidemii nie ma podstaw do wydawania dekretów prezydenckich.",
+                    "w czasie stanu wojennego, gdy Sejm nie może się zebrać": "Prawidłowo! Wynika to wprost z art. 234 Konstytucji RP.",
+                    "w dowolnym momencie na prośbę Senatu": "Błąd! To naruszałoby zasadę podziału władzy i monopol ustawodawczy Sejmu."
+                }
+            },
+            {
+                id: 21,
+                question: "Rozporządzenia Prezydenta z mocą ustawy wymagają wniosku:",
+                correct: "Rady Ministrów",
+                options: ["Rady Ministrów", "Marszałka Sejmu", "Głównego Inspektora Sanitarnego"],
+                explanations: {
+                    "Rady Ministrów": "Prawidłowo! Wniosek rządu (Rady Ministrów) jest konstytucyjnym warunkiem wydania takiego aktu.",
+                    "Marszałka Sejmu": "Błąd! Marszałek reprezentuje izbę, która te akty zatwierdza następczo.",
+                    "Głównego Inspektora Sanitarnego": "Błąd! GIS nie ma uprawnień do wnioskowania o stany nadzwyczajne."
+                }
+            },
+            {
+                id: 22,
+                question: "Ratyfikacji umów międzynarodowych dokonuje Prezydent RP, a wymaga ona kontrasygnaty:",
+                correct: "Prezesa Rady Ministrów",
+                options: ["Marszałka Sejmu", "Prezesa Rady Ministrów", "Ministra Zdrowia"],
+                explanations: {
+                    "Marszałka Sejmu": "Błąd! Marszałek Sejmu nie kontrasygnuje aktów Prezydenta.",
+                    "Prezesa Rady Ministrów": "Prawidłowo! Premier (Prezes RM) podpisuje (kontrasygnuje) akt ratyfikacji umowy przez Prezydenta.",
+                    "Ministra Zdrowia": "Błąd! Minister resortowy nie ma ogólnej kompetencji kontrasygnaty ustrojowej."
+                }
+            },
+            {
+                id: 23,
+                question: "Uprzednia zgoda w ustawie na ratyfikację umowy międzynarodowej jest wymagana, gdy dotyczy ona:",
+                correct: "wolności i praw obywatelskich określonych w Konstytucji",
+                options: ["zakupu bieżącego wyposażenia szpitali", "wolności i praw obywatelskich określonych w Konstytucji", "spraw wewnętrznych regulaminów kół poselskich"],
+                explanations: {
+                    "zakupu bieżącego wyposażenia szpitali": "Błąd! To kwestie administracyjno-gospodarcze, a nie traktatowe.",
+                    "wolności i praw obywatelskich określonych w Konstytucji": "Prawidłowo! Prawa i wolności obywatelskie bezwzględnie wymagają zgody ustawowej na związanie się umową międzynarodową.",
+                    "spraw wewnętrznych regulaminów kół poselskich": "Błąd! Regulaminy to wewnętrzna materia Sejmu."
+                }
+            },
+            {
+                id: 24,
+                question: "Przekazanie organizacji międzynarodowej kompetencji organów władzy państwowej wymaga w parlamencie większości:",
+                correct: "2/3 głosów",
+                options: ["zwykłej większości głosów", "bezwzględnej większości głosów", "2/3 głosów"],
+                explanations: {
+                    "zwykłej większości głosów": "Błąd! Za niska większość dla kwestii suwerenności.",
+                    "bezwzględnej większości głosów": "Błąd! Zgoda na przekazanie kompetencji wymaga surowszego rygoru.",
+                    "2/3 głosów": "Prawidłowo! Art. 90 Konstytucji wymaga większości 2/3 głosów w Sejmie i Senacie lub referendum."
+                }
+            },
+            {
+                id: 25,
+                question: "Zgoda na ratyfikację umowy przekazującej kompetencje może być alternatywnie wyrażona w drodze:",
+                correct: "referendum ogólnokrajowego",
+                options: ["referendum ogólnokrajowego", "zarządzenia Wojewody Śląskiego", "uchwały Okręgowej Rady Pielęgniarek"],
+                explanations: {
+                    "referendum ogólnokrajowego": "Prawidłowo! Naród może zdecydować bezpośrednio w referendum.",
+                    "zarządzenia Wojewody Śląskiego": "Błąd! Wojewoda to organ regionalny rządu.",
+                    "uchwały Okręgowej Rady Pielęgniarek": "Błąd! Samorząd medyczny nie podejmuje decyzji o charakterze ustrojowym."
+                }
+            },
+            {
+                id: 26,
+                question: "Rozporządzenia Unii Europejskiej charakteryzują się tym, że:",
+                correct: "obowiązują bezpośrednio i ujednolicają prawo",
+                options: ["wymagają transpozycji przez polską ustawę", "obowiązują bezpośrednio i ujednolicają prawo", "nie mają w ogóle mocy wiążącej"],
+                explanations: {
+                    "wymagają transpozycji przez polską ustawę": "Błąd! To dyrektywy wymagają transpozycji. Rozporządzenia działają bezpośrednio.",
+                    "obowiązują bezpośrednio i ujednolicają prawo": "Prawidłowo! Rozporządzenie UE wchodzi w życie automatycznie i wiąże w całości.",
+                    "nie mają w ogóle mocy wiążącej": "Błąd! Mają pełną i najwyższą moc wiążącą w systemie prawa pochodnego UE."
+                }
+            },
+            {
+                id: 27,
+                question: "Dyrektywy Unii Europejskiej różnią się od rozporządzeń tym, że:",
+                correct: "wiążą co do celu i wymagają transpozycji (wdrożenia)",
+                options: ["obowiązują bezpośrednio bez udziału polskiego Sejmu", "wiążą co do celu i wymagają transpozycji (wdrożenia)", "są skierowane wyłącznie do osób fizycznych"],
+                explanations: {
+                    "obowiązują bezpośrednio bez udziału polskiego Sejmu": "Błąd! Właśnie Sejm musi uchwalić ustawę implementującą dyrektywę.",
+                    "wiążą co do celu i wymagają transpozycji (wdrożenia)": "Prawidłowo! Dyrektywa wyznacza cel, a państwo wybiera formę i środki wdrożenia.",
+                    "są skierowane wyłącznie do osób fizycznych": "Błąd! Adresatami dyrektyw są wyłącznie państwa członkowskie."
+                }
+            },
+            {
+                id: 28,
+                question: "Które z poniższych źródeł prawa UE NIE mają mocy wiążącej?",
+                correct: "Opinie i zalecenia",
+                options: ["Decyzje", "Rozporządzenia", "Opinie i zalecenia"],
+                explanations: {
+                    "Decyzje": "Błąd! Decyzje są wiążące dla wskazanych adresatów.",
+                    "Rozporządzenia": "Błąd! Rozporządzenia są wiążące w całości.",
+                    "Opinie i zalecenia": "Prawidłowo! Opinie i zalecenia to akty niewiążące (tzw. soft law)."
+                }
+            },
+            {
+                id: 29,
+                question: "Decyzje w prawie UE charakteryzują się charakterem:",
+                correct: "indywidualnym i konkretnym",
+                options: ["ogólnym i abstrakcyjnym", "indywidualnym i konkretnym", "niewiążącym i postulatywnym"],
+                explanations: {
+                    "ogólnym i abstrakcyjnym": "Błąd! Taki charakter mają rozporządzenia.",
+                    "indywidualnym i konkretnym": "Prawidłowo! Decyzje dotyczą konkretnej sytuacji i ściśle określonych adresatów.",
+                    "niewiążącym i postulatywnym": "Błąd! Decyzje mają moc wiążącą."
+                }
+            },
+            {
+                id: 30,
+                question: "Rozporządzenie krajowe (art. 92 Konstytucji) wydawane jest na podstawie:",
+                correct: "szczegółowego upoważnienia ustawowego w celu wykonania ustawy",
+                options: ["ogólnej woli premiera bez związku z ustawami", "szczegółowego upoważnienia ustawowego w celu wykonania ustawy", "wytycznych unijnych opinii niewiążących"],
+                explanations: {
+                    "ogólnej woli premiera bez związku z ustawami": "Błąd! Rozporządzenie musi mieć zawsze podstawę w konkretnej ustawie (charakter wykonawczy).",
+                    "szczegółowego upoważnienia ustawowego w celu wykonania ustawy": "Prawidłowo! To konstytucyjny warunek legalności rozporządzenia.",
+                    "wytycznych unijnych opinii niewiążących": "Błąd! Krajowe rozporządzenie wykonuje polską ustawę."
+                }
+            },
+            {
+                id: 31,
+                question: "Organ upoważniony do wydania rozporządzenia:",
+                correct: "nie może przekazać tej kompetencji innemu organowi",
+                options: ["może swobodnie przekazać tę kompetencję dyrektorowi szpitala", "nie może przekazać tej kompetencji innemu organowi", "musi uzyskać zgodę okręgowej izby lekarskiej"],
+                explanations: {
+                    "może swobodnie przekazać tę kompetencję...": "Błąd! Zakaz subdelegacji wynika wprost z art. 92 ust. 2 Konstytucji.",
+                    "nie może przekazać tej kompetencji innemu organowi": "Prawidłowo! Kompetencja legislacyjna musi być wykonana osobiście przez organ wskazany w ustawie.",
+                    "musi uzyskać zgodę okręgowej izby lekarskiej": "Błąd! Konsultacje są możliwe, ale zgoda samorządu nie jest warunkiem konstytucyjnym."
+                }
+            },
+            {
+                id: 32,
+                question: "Kto z wymienionych ma prawo wydawania rozporządzeń?",
+                correct: "Minister kierujący działem administracji rządowej",
+                options: ["Dyrektor Wojewódzkiego Szpitala Specjalistycznego", "Minister kierujący działem administracji rządowej", "Przewodniczący Krajowego Związku Zawodowego Pielęgniarek"],
+                explanations: {
+                    "Dyrektor Wojewódzkiego Szpitala...": "Błąd! Dyrektor wydaje zarządzenia wewnętrzne, nie rozporządzenia powszechnie obowiązujące.",
+                    "Minister kierujący działem...": "Prawidłowo! Ministrowie resortowi są konstytucyjnie uprawnieni do wydawania rozporządzeń.",
+                    "Przewodniczący Krajowego Związku...": "Błąd! Związki zawodowe nie są organami władzy państwowej i nie tworzą prawa powszechnego."
+                }
+            },
+            {
+                id: 33,
+                question: "Akty prawa miejscowego obowiązują:",
+                correct: "tylko na obszarze działania organu, który je ustanowił",
+                options: ["na terenie całego kraju", "tylko na obszarze działania organu, który je ustanowił", "wyłącznie w placówkach prywatnych"],
+                explanations: {
+                    "na terenie całego kraju": "Błąd! To domena ustaw i rozporządzeń ministrów.",
+                    "tylko na obszarze działania organu, który je ustanowił": "Prawidłowo! To podstawowa, terytorialna cecha aktów prawa miejscowego (np. uchwała rady gminy).",
+                    "wyłącznie w placówkach prywatnych": "Błąd! Obowiązują wszystkie podmioty na danym terenie."
+                }
+            },
+            {
+                id: 34,
+                question: "Podstawowe akty prawa miejscowego wydawane są w formie uchwał przez:",
+                correct: "organy uchwałodawcze samorządu terytorialnego",
+                options: ["organy uchwałodawcze samorządu terytorialnego", "ministra zdrowia w porozumieniu z NFZ", "wyłącznie sądy rejonowe"],
+                explanations: {
+                    "organy uchwałodawcze samorządu terytorialnego": "Prawidłowo! Wydają je rady gmin, rady powiatów oraz sejmiki województw.",
+                    "ministra zdrowia w porozumieniu z NFZ": "Błąd! Minister wydaje akty ogólnokrajowe.",
+                    "wyłącznie sądy rejonowe": "Błąd! Sądy stosują prawo i orzekają, a nie tworzą akty normatywne."
+                }
+            },
+            {
+                id: 35,
+                question: "Trybunał Konstytucyjny składa się z sędziów w liczbie:",
+                correct: "15 sędziów",
+                options: ["9 sędziów", "12 sędziów", "15 sędziów"],
+                explanations: {
+                    "9 sędziów": "Błąd! Taki skład mają trybunały w innych krajach, w Polsce jest ich 15.",
+                    "12 sędziów": "Błąd! Liczba niezgodna z Konstytucją.",
+                    "15 sędziów": "Prawidłowo! Skład TK jest sztywno określony przez art. 194 Konstytucji RP."
+                }
+            },
+            {
+                id: 36,
+                question: "Kadencja sędziego Trybunału Konstytucyjnego trwa:",
+                correct: "9 lat (wybór jednorazowy)",
+                options: ["4 lata (z możliwością reelekcji)", "9 lat (wybór jednorazowy)", "jest dożywotnia"],
+                explanations: {
+                    "4 lata...": "Błąd! Kadencja sędziego TK jest niezależna od kadencji Sejmu i trwa dłużej.",
+                    "9 lat (wybór jednorazowy)": "Prawidłowo! Sędzia TK wybierany jest na 9 lat i nie może być wybrany ponownie.",
+                    "jest dożywotnia": "Błąd! W Polsce sędziowie TK mają określoną kadencję."
+                }
+            },
+            {
+                id: 37,
+                question: "Sędziów Trybunału Konstytucyjnego wybiera:",
+                correct: "Sejm",
+                options: ["Prezydent RP", "Sejm", "Naród w głosowaniu powszechnym"],
+                explanations: {
+                    "Prezydent RP": "Błąd! Prezydent przyjmuje ślubowanie, ale wyboru dokonuje Sejm.",
+                    "Sejm": "Prawidłowo! Wybór sędziów TK leży w kompetencji Sejmu.",
+                    "Naród w głosowaniu powszechnym": "Błąd! Sędziowie nie są wybierani w wyborach powszechnich."
+                }
+            },
+            {
+                id: 38,
+                question: "Sędzia TK w okresie zajmowania stanowiska NIE może należeć do:",
+                correct: "partii politycznej i związku zawodowego",
+                options: ["partii politycznej i związku zawodowego", "Polskiego Towarzystwa Prawniczego", "żadnej organizacji naukowej"],
+                explanations: {
+                    "partii politycznej i związku zawodowego": "Prawidłowo! To zakaz konstytucyjny gwarantujący apolityczność i niezawisłość.",
+                    "Polskiego Towarzystwa Prawniczego": "Błąd! Przynależność do stowarzyszeń naukowych czy akademickich jest dozwolona.",
+                    "żadnej organizacji naukowej": "Błąd! Działalność naukowa i dydaktyczna sędziów jest tradycyjnie dopuszczalna."
+                }
+            },
+            {
+                id: 39,
+                question: "Do podstawowych kompetencji Trybunału Konstytucyjnego należy:",
+                correct: "badanie zgodności ustaw z Konstytucją",
+                options: ["rozstrzyganie sporów cywilnych pacjent-szpital", "badanie zgodności ustaw z Konstytucją", "prowadzenie rejestru pielęgniarek"],
+                explanations: {
+                    "rozstrzyganie sporów cywilnych...": "Błąd! Tym zajmują się sądy powszechne.",
+                    "badanie zgodności ustaw z Konstytucją": "Prawidłowo! To esencja kontroli konstytucyjności prawa w Polsce.",
+                    "prowadzenie rejestru pielęgniarek": "Błąd! Rejestry prowadzą okręgowe rady pielęgniarek i położnych."
+                }
+            },
+            {
+                id: 40,
+                question: "Prawo medyczne to zespół norm regulujących prawa i obowiązki pacjenta oraz personelu pochodzących z zakresu:",
+                correct: "prawa cywilnego, karnego, administracyjnego i procedur",
+                options: ["wyłącznie kodeksów etyki zawodowej", "prawa cywilnego, karnego, administracyjnego i procedur", "wyłącznie międzynarodowych wytycznych WHO"],
+                explanations: {
+                    "wyłącznie kodeksów etyki zawodowej": "Błąd! Etyka to normy pozaprawne (deontologiczne). Prawo medyczne to twarde przepisy państwowe.",
+                    "prawa cywilnego, karnego, administracyjnego i procedur": "Prawidłowo! Prawo medyczne ma charakter interdyscyplinarny i ńczy różne gałęzie prawa.",
+                    "wyłącznie międzynarodowych wytycznych WHO": "Błąd! Podstawą są regulacje krajowe oraz ratyfikowane traktaty."
+                }
+            },
+            {
+                id: 41,
+                question: "Zgodnie z art. 39 Konstytucji, poddanie człowieka eksperymentom medycznym bez jego dobrowolnej zgody jest:",
+                correct: "zakazane",
+                options: ["dozwolone za zgodą ordynatora oddziału", "zakazane", "dozwolone, jeśli pacjent jest nieubezpieczony"],
+                explanations: {
+                    "dozwolone za zgodą ordynatora...": "Błąd! Żaden lekarz nie może pominąć wymogu dobrowolnej zgody pacjenta.",
+                    "zakazane": "Prawidłowo! Art. 39 bezwzględnie zakazuje eksperymentów naukowych i medycznych bez dobrowolnej zgody.",
+                    "dozwolone, jeśli pacjent jest nieubezpieczony": "Błąd! Prawa osobiste przysługują każdemu człowiekowi niezależnie od statusu ubezpieczenia."
+                }
+            },
+            {
+                id: 42,
+                question: "Art. 68 ust. 1 Konstytucji przyznaje prawo do ochrony zdrowia:",
+                correct: "Każdemu",
+                options: ["Wyłącznie zatrudnionym na umowę o pracę", "Każdemu", "Tylko obywatelom polskim opłacającym składki"],
+                explanations: {
+                    "Wyłącznie zatrudnionym na umowę...": "Błąd! Przepis nie różnicuje ludzi pod kątem zatrudnienia.",
+                    "Każdemu": "Prawidłowo! Sformułowanie 'Każdy ma prawo do ochrony zdrowia' oznacza powszechny zakres podmiotowy.",
+                    "Tylko obywatelom polskim opłacającym składki": "Błąd! Obywatelom gwarantuje się równy dostęp do świadczeń finansowanych publicznie (ust. 2), ale samo prawo do ochrony zdrowia ma 'każdy' (ust. 1)."
+                }
+            },
+            {
+                id: 43,
+                question: "Konstytucyjny obowiązek zapewnienia szczególnej opieki zdrowotnej (art. 68 ust. 3) NIE obejmuje wprost:",
+                correct: "studentów uczelni medycznych",
+                options: ["dzieci i kobiet ciężarnych", "osób niepełnosprawnych i w podeszłym wieku", "studentów uczelni medycznych"],
+                explanations: {
+                    "dzieci i kobiet ciężarnych": "Błąd! Grupy te są wprost wymienione w art. 68 ust. 3.",
+                    "osób niepełnosprawnych i w podeszłym wieku": "Błąd! One również podlegają szczególnej opiece na mocy Konstytucji.",
+                    "studentów uczelni medycznych": "Prawidłowo! Studenci medycyny nie są grupą wymienioną w tym przepisie jako uprawniona do szczególnej ochrony zdrowia."
+                }
+            },
+            {
+                id: 44,
+                question: "Obowiązek zwalczania chorób epidemicznych spoczywa na:",
+                correct: "władzach publicznych",
+                options: ["władzach publicznych", "wyłącznie prywatnych gabinetach lekarskich", "samych pacjentach w drodze samoleczenia"],
+                explanations: {
+                    "władzach publicznych": "Prawidłowo! Wynika to wprost z art. 68 ust. 4 Konstytucji RP.",
+                    "wyłącznie prywatnych gabinetach lekarskich": "Błąd! To zadanie strukturalne państwa i inspekcji publicznych.",
+                    "samych pacjentach w drodze samoleczenia": "Błąd! Państwo musi zorganizować system walki z epidemiami."
+                }
+            },
+            {
+                id: 45,
+                question: "Normy czasu pracy personelu medycznego reguluje przede wszystkim:",
+                correct: "Ustawa o działalności leczniczej",
+                options: ["Ustawa o prawach pacjenta", "Ustawa o działalności leczniczej", "Kodeks Karny"],
+                explanations: {
+                    "Ustawa o prawach pacjenta": "Błąd! Ta ustawa dotyczy statusu pacjenta, a nie personelu.",
+                    "Ustawa o działalności leczniczej": "Prawidłowo! Zawiera ona rozdział dedykowany normom czasu pracy w podmiotach leczniczych.",
+                    "Kodeks Karny": "Błąd! Kodeks karny określa przestępstwa i kary."
+                }
+            },
+            {
+                id: 46,
+                question: "Zasady prowadzenia rejestru podmiotów wykonujących działalność leczniczą określa:",
+                correct: "Ustawa o działalności leczniczej",
+                options: ["Ustawa o świadczeniach opieki zdrowotnej", "Prawo farmaceutyczne", "Ustawa o działalności leczniczej"],
+                explanations: {
+                    "Ustawa o świadczeniach opieki zdrowotnej": "Błąd! Ta ustawa reguluje finansowanie świadczeń.",
+                    "Prawo farmaceutyczne": "Błąd! Dotyczy aptek i obrotu lekami.",
+                    "Ustawa o działalności leczniczej": "Prawidłowo! Prowadzenie rejestru podmiotów (RPWDL) to domena tej ustawy."
+                }
+            },
+            {
+                id: 47,
+                question: "Zasady udostępniania dokumentacji medycznej pacjenta zapisane są w:",
+                correct: "Ustawie o prawach pacjenta i Rzeczniku Praw Pacjenta",
+                options: ["Ustawie o prawach pacjenta i Rzeczniku Praw Pacjenta", "Ustawie o samorządzie pielęgniarek i położnych", "Kodeksie cywilnym w rozdziale o spadkach"],
+                explanations: {
+                    "Ustawie o prawach pacjenta i Rzeczniku Praw Pacjenta": "Prawidłowo! Prowadzenie i udostępnianie dokumentacji to jedno z podstawowych praw pacjenta regulowanych tą ustawą.",
+                    "Ustawie o samorządzie pielęgniarek...": "Błąd! Ta ustawa reguluje strukturę izb zawodowych.",
+                    "Kodeksie cywilnym...": "Błąd! Choć wgląd po śmierci ma znaczenie prawne, to zasady ogólne określa ustawa o prawach pacjenta."
+                }
+            },
+            {
+                id: 48,
+                question: "Tryb powoływania, odwoływania i kompetencje Rzecznika Praw Pacjenta reguluje:",
+                correct: "Ustawa o prawach pacjenta i RPP",
+                options: ["Ustawa o izbach lekarskich", "Ustawa o prawach pacjenta i RPP", "Konstytucja RP wprost w art. 87"],
+                explanations: {
+                    "Ustawa o izbach lekarskich": "Błąd! Izby lekarskie mają własnych rzeczników odpowiedzialności zawodowej.",
+                    "Ustawa o prawach pacjenta i RPP": "Prawidłowo! Ustawa ta kompleksowo tworzy instytucję Rzecznika Praw Pacjenta.",
+                    "Konstytucja RP wprost w art. 87": "Błąd! Art. 87 to katalog źródeł prawa, nie wspomina o RPP."
+                }
+            },
+            {
+                id: 49,
+                question: "Zasady powszechnego ubezpieczenia zdrowotnego oraz zadania Narodowego Funduszu Zdrowia (NFZ) określa:",
+                correct: "Ustawa o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+                options: ["Ustawa o działalności leczniczej", "Ustawa o zawodach pielęgniarki i położnej", "Ustawa o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych"],
+                explanations: {
+                    "Ustawa o działalności leczniczej": "Błąd! Reguluje funkcjonowanie placówek, a nie zasady ubezpieczeń NFZ.",
+                    "Ustawa o zawodach pielęgniarki...": "Błąd! Dotyczy wykonywania zawodu.",
+                    "Ustawa o świadczeniach opieki zdrowotnej...": "Prawidłowo! To fundamentalna ustawa regulująca finanse systemu publicznego (tzw. ustawa o świadczeniach)."
+                }
+            },
+            {
+                id: 50,
+                question: "Zasady uzyskiwania prawa wykonywania zawodu pielęgniarki (PWZ) oraz uznawania kwalifikacji określa:",
+                correct: "Ustawa o zawodach pielęgniarki i położnej",
+                options: ["Ustawa o zawodach pielęgniarki i położnej", "Ustawa o samorządzie pielęgniarek i położnych", "Ustawa o prawach pacjenta"],
+                explanations: {
+                    "Ustawa o zawodach pielęgniarki i położnej": "Prawidłowo! Ta ustawa określa wymogi edukacyjne, stażowe i formalne do uzyskania PWZ.",
+                    "Ustawa o samorządzie pielęgniarek...": "Błąd! Ta ustawa reguluje strukturę izb i sądownictwo dyscyplinarne.",
+                    "Ustawa o prawach pacjenta": "Błąd! Ta ustawa reguluje prawa pacjentów, a nie uprawnienia zawodowe personelu."
+                }
+            }
+        ];
+
+        const userAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            quizData.forEach((q) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all duration-300";
+                qDiv.id = `q-card-${q.id}`;
+
+                let optionsHTML = '';
+                q.options.forEach(opt => {
+                    optionsHTML += `
+                        <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors relative group">
+                            <input type="radio" name="q-${q.id}" value="${opt.replace(/"/g, '&quot;')}" 
+                                   onclick="selectAnswer(${q.id}, this.value)" 
+                                   class="mt-1 h-4 w-4 text-teal-600 border-slate-300 focus:ring-teal-500">
+                            <span class="text-sm font-medium text-slate-700 leading-tight">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                qDiv.innerHTML = `
+                    <div class="p-4 border-b border-slate-100 bg-slate-50/50">
+                        <h3 class="text-sm md:text-base font-bold text-slate-900 leading-snug">${q.id}. ${q.question}</h3>
+                    </div>
+                    <div class="p-4 space-y-2" id="options-container-${q.id}">
+                        ${optionsHTML}
+                    </div>
+                    <div class="hidden px-4 py-3 bg-slate-50 border-t border-slate-100 flex flex-col gap-0.5 text-xs md:text-sm" id="feedback-${q.id}">
+                    </div>
+                `;
+                container.appendChild(qDiv);
+            });
+            updateStats();
+        }
+
+        function selectAnswer(questionId, selectedValue) {
+            userAnswers[questionId] = selectedValue;
+            
+            const question = quizData.find(q => q.id === questionId);
+            const isCorrect = (selectedValue === question.correct);
+
+            const card = document.getElementById(`q-card-${questionId}`);
+            if (isCorrect) {
+                card.className = "bg-white rounded-xl shadow-md border-l-4 border-l-emerald-500 border-slate-200 overflow-hidden transition-all duration-300";
+            } else {
+                card.className = "bg-white rounded-xl shadow-md border-l-4 border-l-rose-500 border-slate-200 overflow-hidden transition-all duration-300";
+            }
+
+            const feedbackArea = document.getElementById(`feedback-${questionId}`);
+            feedbackArea.className = `px-4 py-3 border-t border-slate-100 flex flex-col text-xs md:text-sm ${isCorrect ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`;
+            
+            const statusText = isCorrect 
+                ? `<span class="font-bold">✓ Prawidłowo!</span>` 
+                : `<span class="font-bold">✗ Błąd. Poprawna odpowiedź: <u>${question.correct}</u></span>`;
+            
+            const explanationText = `<p class="mt-1 text-slate-600 italic bg-white/80 p-2 rounded border border-slate-200/50">${question.explanations[selectedValue]}</p>`;
+            
+            feedbackArea.innerHTML = statusText + explanationText;
+            feedbackArea.style.display = 'flex';
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const answeredCount = Object.keys(userAnswers).length;
+            let correctCount = 0;
+
+            quizData.forEach(q => {
+                if (userAnswers[q.id] === q.correct) {
+                    correctCount++;
+                }
+            });
+
+            document.getElementById('stats-counter').innerText = `Rozwiązano: ${answeredCount} z ${quizData.length} pytań`;
+            document.getElementById('score-display').innerText = `${correctCount} / ${quizData.length}`;
+            
+            const percentage = Math.round((answeredCount / quizData.length) * 100) || 0;
+            const scorePercentage = Math.round((correctCount / quizData.length) * 100) || 0;
+            document.getElementById('percent-display').innerText = `Postęp: ${percentage}% (Wynik: ${scorePercentage}%)`;
+        }
+
+        function showAllCorrectAnswers() {
+            quizData.forEach(q => {
+                const feedbackArea = document.getElementById(`feedback-${q.id}`);
+                feedbackArea.className = "px-4 py-2 border-t border-slate-100 flex flex-col text-xs bg-emerald-50 text-emerald-800";
+                feedbackArea.innerHTML = `<span class="font-bold">Poprawna odpowiedź: <u>${q.correct}</u></span>`;
+                feedbackArea.style.display = 'flex';
+                
+                const card = document.getElementById(`q-card-${q.id}`);
+                card.className = "bg-white rounded-xl shadow-md border-l-4 border-l-emerald-500 border-slate-200 overflow-hidden transition-all duration-300";
+            });
+        }
+
+        function resetTest() {
+            for (let key in userAnswers) {
+                delete userAnswers[key];
+            }
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = function() {
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
